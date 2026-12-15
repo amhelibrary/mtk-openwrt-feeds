@@ -214,6 +214,7 @@ static int mtk_npu_flow_tnl_offloadable(const struct net_device_path *path)
 	switch (path->type) {
 	case DEV_PATH_L2TP:
 	case DEV_PATH_PPTP:
+	case DEV_PATH_GRETAP:
 		break;
 	/* TODO: add other supported tunnel */
 	default:
@@ -241,6 +242,10 @@ static int mtk_npu_flow_tnl_offload(const struct net_device_path *path, u32 *ent
 		return -ENODEV;
 
 	tnl_type->tnl_flow_param_setup(path, &tnl_params.params);
+
+	if (tnl_params.params.network.type == NPU_NETWORK_IP &&
+	    !tnl_params.params.network.ip.ttl)
+		tnl_params.params.network.ip.ttl = IPDEFTTL;
 
 	/* Try to find decap xfrm_state by encap state info */
 	if (path->tunnel.dst) {

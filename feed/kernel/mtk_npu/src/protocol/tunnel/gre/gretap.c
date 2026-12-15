@@ -103,6 +103,26 @@ static int gretap_cls_entry_setup(struct npu_tnl_info *tnl_info,
 	return 0;
 }
 
+#if KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE
+static void gretap_tnl_flow_param_setup(const struct net_device_path *path,
+					struct npu_params *params)
+{
+	struct npu_ip_params *ipp = &params->network.ip;
+
+	params->mac.type = NPU_MAC_ETH;
+	memcpy(params->mac.eth.h_dest, path->tunnel.h_dest, ETH_ALEN);
+	memcpy(params->mac.eth.h_source, path->tunnel.h_source, ETH_ALEN);
+	params->mac.eth.h_proto = htons(ETH_P_IP);
+
+	params->network.type = NPU_NETWORK_IP;
+	ipp->sip = path->tunnel.sip.ip;
+	ipp->dip = path->tunnel.dip.ip;
+	ipp->proto = IPPROTO_GRE;
+
+	params->tunnel.type = NPU_TUNNEL_GRETAP;
+}
+#endif
+
 static int gretap_tnl_encap_param_setup(struct sk_buff *skb, struct npu_params *params)
 {
 	params->tunnel.type = NPU_TUNNEL_GRETAP;
@@ -218,6 +238,10 @@ static void gretap_tnl_statistic_clear(struct npu_tnl_type *tnl_type)
 static struct npu_tnl_type gretap_type = {
 	.type_name = TYPE_NAME_GRE,
 	.cls_entry_setup = gretap_cls_entry_setup,
+#if KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE
+	.ndev_path_type = DEV_PATH_GRETAP,
+	.tnl_flow_param_setup = gretap_tnl_flow_param_setup,
+#endif
 	.tnl_decap_param_setup = gretap_tnl_decap_param_setup,
 	.tnl_encap_param_setup = gretap_tnl_encap_param_setup,
 	.tnl_debug_param_setup = gretap_tnl_debug_param_setup,

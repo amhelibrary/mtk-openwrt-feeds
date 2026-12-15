@@ -50,12 +50,6 @@
 #define TDMA_PORT_SHIFT				(0)
 #define TDMA_PORT_MASK				GENMASK(15, 0)
 
-#if KERNEL_VERSION(6, 2, 0) > LINUX_VERSION_CODE
-#define MTK_NPU_QDMA_QUEUE_MAX			(MTK_QDMA_TX_NUM)
-#else /* KERNEL_VERSION(6, 2, 0) <= LINUX_VERSION_CODE */
-#define MTK_NPU_QDMA_QUEUE_MAX			(eth->soc->num_tx_queues)
-#endif /* KERNEL_VERSION(6, 2, 0) > LINUX_VERSION_CODE */
-
 struct mtk_eth *mtk_npu_netsys_get_eth(void);
 u32 mtk_npu_netsys_ppe_get_num(void);
 u32 mtk_npu_netsys_ppe_get_max_entry_num(u32 ppe_id);
