@@ -1,5 +1,5 @@
 diff --git a/package/kernel/mac80211/Makefile b/package/kernel/mac80211/Makefile
-index 456704e..c6a8003 100644
+index 807f5ad..6c3fbb3 100644
 --- a/package/kernel/mac80211/Makefile
 +++ b/package/kernel/mac80211/Makefile
 @@ -10,18 +10,21 @@ include $(INCLUDE_DIR)/kernel.mk
@@ -7,7 +7,7 @@ index 456704e..c6a8003 100644
  PKG_NAME:=mac80211
  
 -PKG_VERSION:=6.12.96
- PKG_RELEASE:=6
+ PKG_RELEASE:=7
  PKG_LICENSE:=GPL-2.0-only
  PKG_LICENSE_FILES:=COPYING
  
