@@ -1,5 +1,5 @@
 diff --git a/package/network/config/wifi-scripts/Makefile b/package/network/config/wifi-scripts/Makefile
-index bcfd9f7..cd30796 100644
+index fad2f52..44fe0bf 100644
 --- a/package/network/config/wifi-scripts/Makefile
 +++ b/package/network/config/wifi-scripts/Makefile
 @@ -8,7 +8,7 @@
@@ -8,6 +8,6 @@ index bcfd9f7..cd30796 100644
  PKG_NAME:=wifi-scripts
 -PKG_VERSION:=1.0
 +PKG_VERSION:=6.12
- PKG_RELEASE:=1
+ PKG_RELEASE:=2
  PKG_LICENSE:=GPL-2.0
  
