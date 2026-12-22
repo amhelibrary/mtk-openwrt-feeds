@@ -7,8 +7,6 @@ Subject: [PATCH] net: pcs: mtk-lynxi: add autoneg off
  drivers/net/pcs/pcs-mtk-lynxi.c | 43 +++++++++++++++++++++++----------
  1 file changed, 30 insertions(+), 13 deletions(-)
 
-diff --git a/drivers/net/pcs/pcs-mtk-lynxi.c b/drivers/net/pcs/pcs-mtk-lynxi.c
-index ed37399..9700145 100644
 --- a/drivers/net/pcs/pcs-mtk-lynxi.c
 +++ b/drivers/net/pcs/pcs-mtk-lynxi.c
 @@ -48,9 +48,9 @@
@@ -24,7 +22,7 @@ index ed37399..9700145 100644
  #define SGMII_DUPLEX_HALF		BIT(4)
  #define SGMII_REMOTE_FAULT_DIS		BIT(8)
  
-@@ -138,23 +138,40 @@ static void mtk_pcs_lynxi_get_state(struct phylink_pcs *pcs,
+@@ -138,31 +138,44 @@ static void mtk_pcs_lynxi_get_state(stru
  				    struct phylink_link_state *state)
  {
  	struct mtk_pcs_lynxi *mpcs = pcs_to_mtk_pcs_lynxi(pcs);
@@ -32,12 +30,17 @@ index ed37399..9700145 100644
 +	unsigned int bm, bmsr, adv, rgc3, sgm_mode;
  
  	/* Read the BMSR and LPA */
- 	regmap_read(mpcs->regmap, SGMSYS_PCS_CONTROL_1, &bm);
+-	if (regmap_read(mpcs->regmap, SGMSYS_PCS_CONTROL_1, &bm)) {
++	if (regmap_read(mpcs->regmap, SGMSYS_PCS_CONTROL_1, &bm) ||
++	    regmap_read(mpcs->regmap, SGMSYS_PCS_ADVERTISE, &adv)) {
+ 		state->link = false;
+ 		return;
+ 	}
+ 
  	bmsr = FIELD_GET(SGMII_BMSR, bm);
  
 -	if (state->interface == PHY_INTERFACE_MODE_2500BASEX) {
 +	if (bm & BMCR_ANENABLE) {
-+		regmap_read(mpcs->regmap, SGMSYS_PCS_ADVERTISE, &adv);
 +		phylink_mii_c22_pcs_decode_state(state, bmsr, FIELD_GET(SGMII_LPA, adv));
 +	} else {
  		state->link = !!(bmsr & BMSR_LSTATUS);
@@ -48,7 +51,11 @@ index ed37399..9700145 100644
 -		return;
 -	}
 +		regmap_read(mpcs->regmap, SGMSYS_SGMII_MODE, &sgm_mode);
-+
+ 
+-	if (regmap_read(mpcs->regmap, SGMSYS_PCS_ADVERTISE, &adv)) {
+-		state->link = false;
+-		return;
+-	}
 +		switch (sgm_mode & SGMII_SPEED_MASK) {
 +		case SGMII_SPEED_10:
 +			state->speed = SPEED_10;
@@ -63,7 +70,6 @@ index ed37399..9700145 100644
 +			break;
 +		}
  
--	regmap_read(mpcs->regmap, SGMSYS_PCS_ADVERTISE, &adv);
 -	phylink_mii_c22_pcs_decode_state(state, bmsr, FIELD_GET(SGMII_LPA, adv));
 +		if (sgm_mode & SGMII_DUPLEX_HALF)
 +			state->duplex = DUPLEX_HALF;
@@ -73,7 +79,7 @@ index ed37399..9700145 100644
  
  	/* Continuously repeat re-configuration sequence until link comes up */
  	if (!state->link) {
-@@ -254,8 +271,8 @@ static int mtk_pcs_lynxi_config(struct phylink_pcs *pcs, unsigned int neg_mode,
+@@ -262,8 +275,8 @@ static int mtk_pcs_lynxi_config(struct p
  
  	/* Update the sgmsys mode register */
  	regmap_update_bits(mpcs->regmap, SGMSYS_SGMII_MODE,
@@ -84,6 +90,3 @@ index ed37399..9700145 100644
  
  	/* Update the BMCR */
  	regmap_update_bits(mpcs->regmap, SGMSYS_PCS_CONTROL_1,
--- 
-2.45.2
-
