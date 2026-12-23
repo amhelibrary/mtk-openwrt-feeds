@@ -35,17 +35,17 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 --- a/drivers/net/phy/phylink.c
 +++ b/drivers/net/phy/phylink.c
 @@ -1845,6 +1845,11 @@ static void phylink_resolve(struct work_
-			phylink_mac_pcs_get_state(pl, &link_state);
-		}
-
+ 				phylink_mac_pcs_get_state(pl, &link_state);
+ 		}
+ 
 +		if (!link_state.link)
 +			phylink_printk(KERN_DEBUG, pl,
 +				       "resolve link status: system iface=%d\n",
 +				       link_state.link);
 +
-		/* If we have a phy, the "up" state is the union of both the
-		 * PHY and the MAC
-		 */
+ 		/* If we have a phy, the "up" state is the union of both the
+ 		 * PHY and the MAC
+ 		 */
 @@ -3824,7 +3829,7 @@ static void phylink_sfp_set_config(struc
  	u8 mode = MLO_AN_INBAND;
  	bool changed = false;
@@ -62,7 +62,7 @@ Signed-off-by: Bo-Cun Chen <bc-bocun.chen@mediatek.com>
 -	phylink_dbg(pl, "optical SFP: interfaces=[mac=%*pbl, sfp=%*pbl]\n",
 +	phylink_info(pl, "optical SFP: interfaces=[mac=%*pbl, sfp=%*pbl]\n",
  		    (int)PHY_INTERFACE_MODE_MAX,
-		    pl->supported_interfaces,
+ 		    pl->supported_interfaces,
  		    (int)PHY_INTERFACE_MODE_MAX,
 --- a/drivers/net/phy/sfp-bus.c
 +++ b/drivers/net/phy/sfp-bus.c
